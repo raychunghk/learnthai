@@ -1,29 +1,34 @@
-# Create T3 App
+# learnthai
 
-This is a [T3 Stack](https://create.t3.gg/) project bootstrapped with `create-t3-app`.
+Thai language learning / quiz game built on the T3 stack
+(Next.js, tRPC, Prisma, Tailwind CSS, Mantine).
 
-## What's next? How do I make an app with this?
+## Develop
 
-We try to keep this project as simple as possible, so you can start with just the scaffolding we set up for you, and add additional things later when they become necessary.
+```sh
+pnpm install
+cp .env.example .env   # set DATABASE_URL
+pnpm db:push           # or pnpm db:migrate
+pnpm dev               # http://localhost:3233
+```
 
-If you are not familiar with the different technologies used in this project, please refer to the respective docs. If you still are in the wind, please join our [Discord](https://t3.gg/discord) and ask for help.
+## Test / check
 
-- [Next.js](https://nextjs.org)
-- [NextAuth.js](https://next-auth.js.org)
-- [Prisma](https://prisma.io)
-- [Drizzle](https://orm.drizzle.team)
-- [Tailwind CSS](https://tailwindcss.com)
-- [tRPC](https://trpc.io)
+```sh
+pnpm test
+pnpm check             # lint + typecheck
+```
 
-## Learn More
+## Docker
 
-To learn more about the [T3 Stack](https://create.t3.gg/), take a look at the following resources:
+```sh
+export DATABASE_URL=...   # do not commit real credentials
+./dockerbuild.sh
+docker run -d --name learnthai -p 8233:8233 -e DATABASE_URL="$DATABASE_URL" learnthai
+```
 
-- [Documentation](https://create.t3.gg/)
-- [Learn the T3 Stack](https://create.t3.gg/en/faq#what-learning-resources-are-currently-available) — Check out these awesome tutorials
+## Notes
 
-You can check out the [create-t3-app GitHub repository](https://github.com/t3-oss/create-t3-app) — your feedback and contributions are welcome!
-
-## How do I deploy this?
-
-Follow our deployment guides for [Vercel](https://create.t3.gg/en/deployment/vercel), [Netlify](https://create.t3.gg/en/deployment/netlify) and [Docker](https://create.t3.gg/en/deployment/docker) for more information.
+- `prisma/` holds the schema, migrations and seed script.
+- `pg2mysql/` is a one-off Postgres-to-MySQL migration helper, not part of the app.
+- Database dump/backup `.sql` files are local data backups; keep new ones out of git.
