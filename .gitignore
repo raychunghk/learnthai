@@ -1,7 +1,7 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
-/node_modules
+node_modules/
 /.pnp
 .pnp.js
 
@@ -44,3 +44,17 @@ yarn-error.log*
 
 # idea files
 .idea
+# generated prisma client
+/prisma/.prisma/
+
+# editor / backup leftovers
+*.backup
+*.backup.exclude
+* copy.tsx
+*.tsxx
+*.tsxxx
+
+# local database dumps / archives
+thai_game_backup*.sql
+thai_game_bk*.sql
+*.tar
