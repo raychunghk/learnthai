@@ -1,0 +1,174 @@
+generator client {
+  provider      = "prisma-client-js"
+  //binaryTargets = ["linux-musl-openssl-3.0.x"]
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+  //output = "./node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Set {
+  id          Int      @id(map: "Set_pkey") @default(autoincrement())
+  label       String
+  category    String?
+  description String?
+  difficulty  Int?
+  toneFocus   String[] @map("tone_focus")
+  items       Item[]   @relation("SetItems")
+
+  @@index([id], map: "Set_id_idx")
+  @@map("set")
+}
+
+model Item {
+  id             Int          @id(map: "Item_pkey") @default(autoincrement())
+  setId          Int          @map("set_id")
+  symbol         String
+  pronunciation  String
+  meaning        String
+  mnemonic       String
+  emoji          String?
+  ipa            String
+  audioUrl       String?      @map("audio_url")
+  tone           String
+  consonantClass String?      @map("consonant_class")
+  vowelLength    String?      @map("vowel_length")
+  frequency      Int?
+  tags           String[]
+  syllableType   String?      @map("syllable_type")
+  examples       Example[]
+  set            Set          @relation("SetItems", fields: [setId], references: [id], map: "Item_set_id_fkey")
+  progress       Progress[]
+  quizAnswers    QuizAnswer[]
+
+  @@index([id], map: "Item_id_idx")
+  @@map("item")
+}
+
+model Example {
+  id          Int     @id(map: "Example_pkey") @default(autoincrement())
+  itemId      Int     @map("item_id")
+  thai        String
+  translation String
+  emoji       String?
+  audioUrl    String? @map("audio_url")
+  tone        String?
+  item        Item    @relation(fields: [itemId], references: [id], map: "Example_item_id_fkey")
+
+  @@index([id], map: "Example_id_idx")
+  @@map("example")
+}
+
+model Progress {
+  id        Int     @id(map: "Progress_pkey") @default(autoincrement())
+  userId    Int     @map("user_id")
+  itemId    Int     @map("item_id")
+  completed Boolean @default(false)
+  tone      String?
+  item      Item    @relation(fields: [itemId], references: [id], map: "Progress_item_id_fkey")
+  user      User    @relation(fields: [userId], references: [id], map: "Progress_user_id_fkey")
+
+  @@index([userId, itemId], map: "Progress_user_id_item_id_idx")
+  @@index([userId, itemId], map: "idx_progress_user_id_item_id")
+  @@map("progress")
+}
+
+model QuizSession {
+  id        Int          @id(map: "QuizSession_pkey") @default(autoincrement())
+  userId    Int          @map("user_id")
+  score     Int          @default(0)
+  total     Int          @default(0)
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+  answers   QuizAnswer[]
+  user      User         @relation(fields: [userId], references: [id], map: "QuizSession_user_id_fkey")
+
+  @@index([userId], map: "QuizSession_user_id_idx")
+  @@index([userId], map: "idx_quiz_session_user_id")
+  @@map("quiz_session")
+}
+
+model QuizAnswer {
+  id            Int         @id(map: "QuizAnswer_pkey") @default(autoincrement())
+  quizSessionId Int         @map("quiz_session_id")
+  itemId        Int         @map("item_id")
+  selectedTone  String      @map("selected_tone")
+  isCorrect     Boolean     @default(false) @map("is_correct")
+  createdAt     DateTime    @default(now()) @map("created_at")
+  item          Item        @relation(fields: [itemId], references: [id], map: "QuizAnswer_item_id_fkey")
+  quizSession   QuizSession @relation(fields: [quizSessionId], references: [id], map: "QuizAnswer_quiz_session_id_fkey")
+
+  @@index([quizSessionId, itemId], map: "QuizAnswer_quiz_session_id_item_id_idx")
+  @@index([quizSessionId, itemId], map: "idx_quiz_answer_quiz_session_id_item_id")
+  @@map("quiz_answer")
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  username     String        @unique
+  email        String?       @unique
+  progress     Progress[]
+  quizSessions QuizSession[]
+
+  @@index([id])
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model tbl_user {
+  id       Int
+  username String
+  email    String?
+
+  @@ignore
+}
+
+model syllable {
+  id               Int       @id @default(autoincrement())
+  symbol           String
+  initialConsonant String    @map("initial_consonant")
+  consonantClass   String    @map("consonant_class")
+  vowel            String
+  vowelLength      String    @map("vowel_length")
+  ending           String?
+  endingType       String    @map("ending_type")
+  tone             String
+  audioUrl         String?   @map("audio_url")
+  meaning          String?
+  mnemonic         String?
+  emoji            String?
+  categoryId       Int?      @map("category_id")
+  wordId           Int?      @map("word_id")
+  category         category? @relation(fields: [categoryId], references: [id])
+  word             word?     @relation("WordSyllables", fields: [wordId], references: [id])
+}
+
+model lesson {
+  id          Int        @id @default(autoincrement())
+  name        String     @unique
+  description String?
+  categories  category[]
+
+  @@map("lesson")
+}
+
+model category {
+  id        Int        @id @default(autoincrement())
+  name      String
+  lessonId  Int        @map("lesson_id")
+  lesson    lesson     @relation(fields: [lessonId], references: [id])
+  syllables syllable[]
+
+  @@map("category")
+}
+
+model word {
+  id        Int        @id @default(autoincrement())
+  symbol    String
+  meaning   String
+  syllables syllable[] @relation("WordSyllables")
+
+  @@map("word")
+}

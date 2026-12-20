@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="10.553mm" height="8.0668mm" version="1.1" viewBox="0 0 10.553 8.0668" xmlns="http://www.w3.org/2000/svg" xmlns:cc="http://creativecommons.org/ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+ <metadata>
+  <rdf:RDF>
+   <cc:Work rdf:about="">
+    <dc:format>image/svg+xml</dc:format>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:title/>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <g transform="translate(-100.56 -144.13)">
+  <path d="m111.11 144.44q-2.3753 6.3686-9.6283 7.7602l0.8885-2.5474q-0.79784-0.14154-1.3055-0.9199-0.50773-0.80196-0.50773-1.8398 0-1.1322 0.5984-1.9342 0.58023-0.82555 1.4506-0.82555 0.83409 0 1.4324 0.82555 0.59836 0.80196 0.59836 1.9342 0 1.6511-0.74341 2.7597 3.01-1.0142 4.9139-5.2128zm-8.5041 3.2786q0.23579 0 0.43517-0.23589 0.1814-0.25944 0.1814-0.58968t-0.1814-0.56609q-0.1993-0.25944-0.43517-0.25944-0.25404 0-0.43521 0.25944-0.1993 0.23589-0.1993 0.56609 0 0.33023 0.1993 0.58968 0.18141 0.23589 0.43521 0.23589z"/>
+ </g>
+</svg>

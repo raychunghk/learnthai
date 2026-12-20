@@ -1,0 +1,17 @@
+{
+  "name": "pg2mysql",
+  "version": "1.0.0",
+  "description": "Pg2MySQL Converter Lightbox Technologies http://www.lightbox.org Author: James Grant <james@lightbox.org>",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "James Grant <james@lightbox.org>",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "mysql2": "^3.13.0"
+  },
+  "type": "module"
+}

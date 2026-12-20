@@ -1,0 +1,269 @@
+@import url("https://fonts.googleapis.com/css2?family=Roboto&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=TH+Krub&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+/* src/app/globals.css */
+
+body {
+  font-family: "Roboto", sans-serif;
+  text-align: center;
+  margin: 0;
+
+  background-color: #f9f9f9;
+}
+
+h1 {
+  color: #333;
+}
+
+h2 {
+  color: #333;
+  margin-bottom: 20px;
+}
+
+#instructions {
+  margin: 20px;
+}
+
+#set-selection {
+  margin: 20px;
+}
+
+#study-mode {
+  display: block;
+  margin: 20px;
+  padding: 20px;
+  background-color: #fff;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+}
+
+#game-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 150px);
+  grid-template-rows: repeat(2, 150px);
+  gap: 15px;
+  margin: 20px auto;
+  width: fit-content;
+  justify-content: center;
+}
+
+.card {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  perspective: 1000px;
+  cursor: pointer;
+  border: 2px solid #333;
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+}
+
+.front,
+.back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  transition: transform 0.6s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-size: 28px;
+}
+
+.front {
+  background-color: #f0f0f0;
+  color: #666;
+}
+
+.back {
+  background-color: #ffffff;
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 5px;
+}
+
+.card.flipped .front {
+  transform: rotateY(180deg);
+}
+
+.card.flipped .back {
+  transform: rotateY(0deg);
+}
+
+.card.matched {
+  animation: glow 1s ease-in-out;
+  background-color: #d4edda;
+  border-color: #28a745;
+}
+
+@keyframes glow {
+  0% {
+    box-shadow: 0 0 5px #4caf50;
+  }
+  50% {
+    box-shadow: 0 0 20px #4caf50;
+  }
+  100% {
+    box-shadow: 0 0 5px #4caf50;
+  }
+}
+
+.card.glow {
+  animation: glow 1s ease-in-out infinite;
+}
+
+.pronunciation {
+  font-size: 1.5rem;
+  font-family: "Roboto", sans-serif;
+  color: #333;
+  line-height: 1.2;
+}
+
+.ipa {
+  font-size: 2rem;
+  font-style: italic;
+  color: #555;
+}
+
+.thai-symbol {
+  font-size: 2.5rem;
+  font-family: "TH Krub", sans-serif;
+  color: #333;
+  line-height: 1.2;
+}
+
+.length-indicator {
+  font-size: 1rem;
+  color: #666;
+}
+
+#feedback {
+  margin: 10px;
+  font-size: 18px;
+  color: #333;
+}
+
+#feedback .thai {
+  color: #1e90ff;
+  font-family: "TH Krub", sans-serif;
+}
+
+#feedback .translation {
+  color: #32cd32;
+}
+
+#feedback .emoji {
+  vertical-align: middle;
+}
+
+#progress {
+  margin: 10px;
+  font-size: 16px;
+}
+
+#summary {
+  display: block;
+  margin: 20px;
+  padding: 20px;
+  background-color: #fff;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+}
+
+button {
+  padding: 10px 20px;
+  font-size: 16px;
+  cursor: pointer;
+  background-color: #4caf50;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  margin: 5px;
+}
+
+button:hover {
+  background-color: #45a049;
+}
+
+@media (max-width: 768px) {
+  #game-grid {
+    grid-template-columns: repeat(2, 120px);
+    grid-template-rows: repeat(2, 120px);
+  }
+
+  .card {
+    width: 120px;
+    height: 120px;
+  }
+
+  .pronunciation,
+  .thai-symbol {
+    font-size: 2rem;
+  }
+
+  .ipa {
+    font-size: 1.5rem;
+  }
+}
+@layer components {
+  .table-cell {
+    @apply border border-gray-300 p-2;
+  }
+
+  .container-base {
+    @apply w-full max-w-lg;
+  }
+
+  .text-center-lg {
+    @apply text-center text-lg;
+  }
+
+  .button-base {
+    @apply rounded-lg px-4 py-2 transition-colors;
+  }
+
+  .button-gray {
+    @apply button-base bg-gray-200 text-gray-700 hover:bg-gray-300;
+  }
+
+  .button-indigo {
+    @apply button-base bg-indigo-500 text-white hover:bg-indigo-600;
+  }
+
+  .button-blue {
+    @apply button-base bg-blue-500 text-white hover:bg-blue-600 disabled:bg-gray-400;
+  }
+}
+
+/* Pulse Animation for Selected State */
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1.05);
+  }
+}
+
+.pulse {
+  animation: pulse 0.3s ease-in-out;
+}
