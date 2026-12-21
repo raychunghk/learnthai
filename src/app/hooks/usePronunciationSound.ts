@@ -1,57 +1,74 @@
-import type { Howl } from "howler";
-import { useEffect, useState } from "react";
-import useSound from "use-sound";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-// Utility to add event listeners to Howl (from reference code)
-const addHowlListener = (howl: any, event: string, callback: () => void) => {
-  howl.on(event, callback);
-  return () => howl.off(event, callback);
-};
-
-// Generate the audio URL for Thai pronunciation
-const generateWordSoundSrc = (word: string): string => {
-  return `https://tts.cuddle.bar/${word}.mp3?lang=th`;
-};
-
-// Hook to manage pronunciation sound playback
+// Pronunciation via the browser's built-in speech synthesis (th-TH).
+// Replaces the expired tts.cuddle.bar MP3 endpoint: no domain, no server,
+// works offline once a Thai voice is installed on the device.
+// Same interface as before: { play, stop, isPlaying }.
 export default function usePronunciationSound(
   word: string,
   isLoop: boolean = false,
 ) {
   const [isPlaying, setIsPlaying] = useState(false);
+  const loopRef = useRef(isLoop);
+  loopRef.current = isLoop;
+  const stoppedRef = useRef(false);
 
-  const [play, { stop, sound }] = useSound(generateWordSoundSrc(word), {
-    html5: true,
-    format: ["mp3"],
-    loop: isLoop,
-    volume: 1.0, // Default volume (0.0 to 1.0)
-    rate: 1.0, // Default playback rate
-  });
+  const stop = useCallback(() => {
+    stoppedRef.current = true;
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setIsPlaying(false);
+  }, []);
 
-  // Update loop setting when it changes
-  useEffect(() => {
-    if (!sound) return;
-    sound.loop(isLoop);
-  }, [isLoop, sound]);
+  const play = useCallback(() => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      return;
+    }
+    const synth = window.speechSynthesis;
+    stoppedRef.current = false;
+    synth.cancel(); // drop anything queued from a previous word
 
-  // Manage playback state with event listeners
-  useEffect(() => {
-    if (!sound) return;
-    const unListens: Array<() => void> = [];
-
-    unListens.push(addHowlListener(sound, "play", () => setIsPlaying(true)));
-    unListens.push(addHowlListener(sound, "end", () => setIsPlaying(false)));
-    unListens.push(addHowlListener(sound, "pause", () => setIsPlaying(false)));
-    unListens.push(
-      addHowlListener(sound, "playerror", () => setIsPlaying(false)),
-    );
-
-    return () => {
-      setIsPlaying(false);
-      unListens.forEach((unListen) => unListen());
-      (sound as Howl).unload();
+    const speak = () => {
+      if (stoppedRef.current) return;
+      const utterance = new SpeechSynthesisUtterance(word);
+      utterance.lang = "th-TH";
+      utterance.rate = 0.9; // slightly slow: tones are easier to hear
+      const thaiVoice = synth
+        .getVoices()
+        .find((voice) => voice.lang.toLowerCase().startsWith("th"));
+      if (thaiVoice) utterance.voice = thaiVoice;
+      utterance.onstart = () => setIsPlaying(true);
+      utterance.onend = () => {
+        if (loopRef.current && !stoppedRef.current) {
+          speak();
+        } else {
+          setIsPlaying(false);
+        }
+      };
+      utterance.onerror = () => setIsPlaying(false);
+      synth.speak(utterance);
     };
-  }, [sound]);
+
+    // Voices load asynchronously on first use in some browsers.
+    if (synth.getVoices().length === 0) {
+      const onVoicesChanged = () => {
+        synth.removeEventListener("voiceschanged", onVoicesChanged);
+        speak();
+      };
+      synth.addEventListener("voiceschanged", onVoicesChanged);
+      // Fallback if voiceschanged never fires.
+      setTimeout(() => {
+        synth.removeEventListener("voiceschanged", onVoicesChanged);
+        if (!synth.speaking && !stoppedRef.current) speak();
+      }, 500);
+    } else {
+      speak();
+    }
+  }, [word]);
+
+  // Stop speaking when the word changes or the component unmounts.
+  useEffect(() => stop, [word, stop]);
 
   return { play, stop, isPlaying };
 }
